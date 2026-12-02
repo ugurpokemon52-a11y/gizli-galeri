@@ -1,0 +1,36 @@
+name: APK Derle
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - name: APK derle
+        run: gradle assembleRelease --no-daemon --stacktrace
+      - name: Yeniden adlandır
+        run: cp app/build/outputs/apk/release/app-release.apk GizliGaleri.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GizliGaleri-apk
+          path: GizliGaleri.apk
+      - name: Sürüm yayınla
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Gizli Galeri v1.0.${{ github.run_number }}
+          files: GizliGaleri.apk
